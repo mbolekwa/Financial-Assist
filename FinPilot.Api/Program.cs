@@ -73,6 +73,18 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+
+    // When running in Development, redirect the app root to Swagger UI so
+    // visiting the base URL (e.g. https://localhost:7013) opens the docs.
+    app.Use(async (context, next) =>
+    {
+        if (context.Request.Path == "/" || string.IsNullOrEmpty(context.Request.Path))
+        {
+            context.Response.Redirect("/swagger");
+            return;
+        }
+        await next();
+    });
 }
 
 app.UseHttpsRedirection();
