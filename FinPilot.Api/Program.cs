@@ -60,6 +60,12 @@ builder.Services.AddCors(options =>
 // App services
 builder.Services.AddScoped<JwtService>();
 
+// Application services (CRUD)
+builder.Services.AddScoped<IIncomeService, IncomeService>();
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
+builder.Services.AddScoped<ISavingsGoalService, SavingsGoalService>();
+builder.Services.AddScoped<IInsurancePolicyService, InsurancePolicyService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
