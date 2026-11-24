@@ -1,6 +1,6 @@
 FinPilot — Repository Overview
 
-This README explains what each folder and important file in the repository is for, and provides next steps to run the backend and scaffold the frontend.
+This README explains the repository layout and how to run the backend and frontend.
 
 Repository root
 
@@ -10,20 +10,20 @@ Repository root
 - [FinPilot.Api/](<C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/>)
   - The .NET Web API project (C#) that implements the backend.
 
-- [FinPilot.WebApp/] (Not present yet)
-  - Intended Angular frontend project folder. The frontend scaffold did not complete because Node.js on the machine needs upgrading. After upgrading Node, the Angular app will be created here.
+- [FinPilot.WebApp/](<C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.WebApp/>)
+  - Angular frontend with Tailwind CSS, authenticated financial dashboard, and CRUD screens for the API resources.
 
 - proxy.conf.json (root)
   - Proxy configuration used by the frontend dev server to forward /api calls to the backend during development.
 
 - tailwind.config.cjs (root)
-  - Tailwind CSS configuration (created as part of the frontend scaffold attempt). It will be used by the Angular app once created.
+  - Legacy Tailwind configuration from the earlier scaffold attempt. The Angular app uses its own Tailwind/PostCSS setup in FinPilot.WebApp.
 
 - package.json / package-lock.json (root)
-  - These files exist because an npm command ran in the repo root during the failed frontend scaffold. Once the frontend is recreated inside FinPilot.WebApp, you will typically have package.json inside that folder instead.
+  - Legacy root-level npm files. The frontend dependencies and scripts are managed in FinPilot.WebApp.
 
 - .git/ .vs/ node_modules/
-  - Standard folders for git, Visual Studio workspace state, and installed node packages. node_modules at repo root is from the earlier attempt and can be removed once frontend is recreated correctly.
+  - Standard folders for git, Visual Studio workspace state, and installed node packages. The root node_modules folder is from the earlier scaffold attempt.
 
 FinPilot.Api (backend) — folder breakdown
 
@@ -62,22 +62,13 @@ How to open and run the backend in Visual Studio
    - dotnet ef database update -p FinPilot.Api -s FinPilot.Api
 6. Run: Set FinPilot.Api as the Startup Project and press F5. The API will run with Swagger enabled in Development.
 
-Notes about the frontend (FinPilot.WebApp)
+### Run the frontend
 
-- The Angular frontend scaffold did not finish earlier because the machine had Node.js v20 while the Angular CLI used required Node v22+. To create the frontend, upgrade Node (v24 recommended) or use nvm for Windows.
+1. Start `FinPilot.Api` with its `http` launch profile at `http://localhost:5101`.
+2. In a terminal, run `cd FinPilot.WebApp`, `npm install`, and `npm start`.
+3. Open `http://localhost:4200` and sign in or register. The frontend proxy sends `/api` requests to the backend.
 
-- Recommended steps to create the frontend after upgrading Node:
-  - From repo root:
-    - npx @angular/cli@latest new FinPilot.WebApp --routing --style css --strict --skip-git
-    - cd FinPilot.WebApp
-    - npm install
-    - npm install -D tailwindcss postcss autoprefixer
-    - npx tailwindcss init -p
-    - Update tailwind.config.cjs content to scan ./src/**/*.{html,ts}
-    - Add Tailwind directives to src/styles.css: @tailwind base; @tailwind components; @tailwind utilities;
-  - Use proxy.conf.json (already present at repo root) or create a proxy inside FinPilot.WebApp to forward /api calls to the backend during dev.
-
-- Once created, you can keep the frontend as a separate project (open it in VS Code or WebStorm) or add it to the solution as a Solution Folder (Visual Studio does not load Angular projects as C# projects). I recommend keeping the frontend development in VS Code and backend in Visual Studio.
+The dashboard derives spending categories from expenses because the API does not expose a separate categories endpoint.
 
 Docker and Running Together
 
@@ -86,9 +77,4 @@ Docker and Running Together
   - A Dockerfile for FinPilot.WebApp
   - docker-compose.yml to run API, WebApp (optional), and a SQL Server container
 
-Next actions / recommendations
-
-- Upgrade Node.js to v24+ and tell me when done so I can create the Angular frontend inside FinPilot.WebApp and move the existing tailwind and proxy files into it.
-- If you want, add Dockerfiles now so you can run everything with docker-compose.
-
-If you prefer, I can also create this README as a markdown file in the repo root (so it appears in the repository). Would you like me to save this README file into the repository now?"}]}]
+"}]}]

@@ -1,0 +1,298 @@
+@if (!authenticated()) {
+  <main class="auth-shell">
+    <section class="auth-card">
+      <a class="brand" href="/" aria-label="FinPilot home">
+        <span class="brand-mark">F</span>
+        <span>finpilot</span>
+      </a>
+      <p class="eyebrow">YOUR MONEY, IN FOCUS</p>
+      <h1>{{ authMode() === 'login' ? 'Welcome back' : 'Create your account' }}</h1>
+      <p class="muted">
+        {{ authMode() === 'login' ? 'Sign in to see your financial picture.' : 'Start organizing your finances in one place.' }}
+      </p>
+
+      <form class="auth-form" (ngSubmit)="submitAuth()" #authForm="ngForm">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required [(ngModel)]="authEmail">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" [attr.autocomplete]="authMode() === 'login' ? 'current-password' : 'new-password'" required minlength="6" [(ngModel)]="authPassword">
+        @if (authError()) {
+          <p class="error-message" role="alert">{{ authError() }}</p>
+        }
+        <button class="button button-primary full-width" type="submit" [disabled]="!authForm.valid || authBusy()">
+          {{ authBusy() ? 'Please wait…' : authMode() === 'login' ? 'Sign in' : 'Create account' }}
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        {{ authMode() === 'login' ? 'New to FinPilot?' : 'Already have an account?' }}
+        <button class="text-button" type="button" (click)="toggleAuthMode()">
+          {{ authMode() === 'login' ? 'Create an account' : 'Sign in' }}
+        </button>
+      </p>
+    </section>
+    <aside class="auth-aside">
+      <div class="aside-orbit orbit-one"></div>
+      <div class="aside-orbit orbit-two"></div>
+      <div class="aside-copy">
+        <span class="eyebrow">A clearer view of your finances</span>
+        <h2>Make room for what matters.</h2>
+        <p>Bring your income, spending, savings goals and cover together in one calm, simple dashboard.</p>
+      </div>
+      <div class="aside-footer">Private to your account. Built around your goals.</div>
+    </aside>
+  </main>
+} @else {
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand sidebar-brand" href="/" aria-label="FinPilot overview">
+        <span class="brand-mark">F</span>
+        <span>finpilot</span>
+      </a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        @for (item of sections; track item.id) {
+          <button class="nav-link" [class.active]="activeSection() === item.id" (click)="setSection(item.id)">
+            <span class="nav-icon">{{ item.icon }}</span>
+            <span>{{ item.label }}</span>
+          </button>
+        }
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile-chip">
+          <span class="avatar">{{ userInitial() }}</span>
+          <span class="profile-email">{{ auth.email() }}</span>
+        </div>
+        <button class="nav-link signout-link" (click)="signOut()">
+          <span class="nav-icon">↪</span><span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">{{ activeSection() === 'overview' ? 'YOUR FINANCIAL SNAPSHOT' : 'MANAGE YOUR MONEY' }}</p>
+          <h1>{{ sectionTitle() }}</h1>
+        </div>
+        @if (activeSection() !== 'overview') {
+          <button class="button button-primary" (click)="openAddForm()">＋ <span>Add {{ singularLabel() }}</span></button>
+        }
+      </header>
+
+      @if (loadError()) {
+        <section class="notice notice-error" role="alert">
+          <span>{{ loadError() }}</span>
+          <button class="button button-quiet" (click)="loadData()">Try again</button>
+        </section>
+      }
+
+      @if (loading()) {
+        <div class="loading-state"><span class="spinner"></span><span>Loading your financial data…</span></div>
+      } @else if (activeSection() === 'overview') {
+        <section class="welcome-row">
+          <div>
+            <h2>Your money at a glance</h2>
+            <p class="muted">A live view of the information saved to your account.</p>
+          </div>
+          <span class="date-pill">{{ todayLabel() }}</span>
+        </section>
+
+        <section class="stat-grid" aria-label="Financial summary">
+          <article class="stat-card">
+            <div class="stat-heading"><span>Income this month</span><span class="stat-icon mint">↗</span></div>
+            <strong>{{ money(monthlyIncome()) }}</strong>
+            <p class="stat-foot">From {{ data().incomes.length }} income {{ data().incomes.length === 1 ? 'entry' : 'entries' }}</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading"><span>Expenses this month</span><span class="stat-icon coral">↘</span></div>
+            <strong>{{ money(monthlyExpenses()) }}</strong>
+            <p class="stat-foot">Across {{ categories().length }} spending {{ categories().length === 1 ? 'category' : 'categories' }}</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading"><span>Saved toward goals</span><span class="stat-icon violet">◎</span></div>
+            <strong>{{ money(totalSaved()) }}</strong>
+            <p class="stat-foot">Of {{ money(totalTargets()) }} across {{ data().goals.length }} goals</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading"><span>Insurance cover</span><span class="stat-icon blue">◇</span></div>
+            <strong>{{ money(totalCoverage()) }}</strong>
+            <p class="stat-foot">{{ data().policies.length }} {{ data().policies.length === 1 ? 'policy on record' : 'policies on record' }}</p>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel cashflow-panel">
+            <div class="panel-heading">
+              <div><h2>Cash flow</h2><p class="muted">Income and expenses over the last six months</p></div>
+              <span class="legend"><i class="legend-income"></i>Income <i class="legend-expense"></i>Expenses</span>
+            </div>
+            <div class="bar-chart" role="img" aria-label="Monthly income and expense comparison">
+              @for (month of monthlySeries(); track month.label) {
+                <div class="bar-group">
+                  <div class="bars">
+                    <span class="bar income-bar" [style.height.%]="barHeight(month.income)" [title]="'Income: ' + money(month.income)"></span>
+                    <span class="bar expense-bar" [style.height.%]="barHeight(month.expenses)" [title]="'Expenses: ' + money(month.expenses)"></span>
+                  </div>
+                  <span class="bar-label">{{ month.label }}</span>
+                </div>
+              }
+            </div>
+          </article>
+
+          <article class="panel category-panel">
+            <div class="panel-heading">
+              <div><h2>Spending by category</h2><p class="muted">Based on your expense entries</p></div>
+              <button class="text-button" (click)="setSection('expenses')">View expenses <span aria-hidden="true">→</span></button>
+            </div>
+            @if (categories().length) {
+              <div class="category-content">
+                <div class="donut-wrap">
+                  <div class="donut-chart" [style.background]="categoryGradient()">
+                    <div class="donut-hole"><strong>{{ categories().length }}</strong><span>categories</span></div>
+                  </div>
+                </div>
+                <ul class="category-list">
+                  @for (category of categories().slice(0, 5); track category.name; let i = $index) {
+                    <li><span class="category-name"><i class="category-dot" [style.background]="categoryColor(i)"></i>{{ category.name }}</span><strong>{{ money(category.amount) }}</strong></li>
+                  }
+                </ul>
+              </div>
+            } @else {
+              <div class="empty-chart"><span class="empty-icon">◷</span><p>No expenses yet</p><span>Add an expense to see your categories here.</span><button class="text-button" (click)="setSection('expenses')">Go to expenses →</button></div>
+            }
+          </article>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="panel goals-panel">
+            <div class="panel-heading"><div><h2>Savings goals</h2><p class="muted">How your plans are progressing</p></div><button class="text-button" (click)="setSection('goals')">All goals →</button></div>
+            @if (data().goals.length) {
+              <div class="goal-list">
+                @for (goal of data().goals.slice(0, 3); track goal.id) {
+                  <div class="goal-row">
+                    <div class="goal-title-row"><strong>{{ goal.title }}</strong><span>{{ goalProgress(goal) }}%</span></div>
+                    <div class="progress-track"><span class="progress-fill" [style.width.%]="goalProgress(goal)"></span></div>
+                    <p class="goal-meta">{{ money(goal.currentAmount) }} saved of {{ money(goal.targetAmount) }}</p>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-inline"><span>No savings goals yet.</span><button class="text-button" (click)="setSection('goals')">Create your first goal →</button></div>
+            }
+          </article>
+          <article class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Recent activity</h2><p class="muted">Your latest income and expenses</p></div></div>
+            @if (recentActivity().length) {
+              <div class="activity-list">
+                @for (item of recentActivity(); track item.id) {
+                  <div class="activity-row">
+                    <span class="activity-icon" [class.activity-income]="item.kind === 'income'" [class.activity-expense]="item.kind === 'expense'">{{ item.kind === 'income' ? '↗' : '↘' }}</span>
+                    <span class="activity-details"><strong>{{ item.label }}</strong><small>{{ formatDate(item.date) }}</small></span>
+                    <strong [class.positive]="item.kind === 'income'">{{ item.kind === 'income' ? '+' : '−' }}{{ money(item.amount) }}</strong>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-inline">Your income and expense activity will appear here.</div>
+            }
+          </article>
+        </section>
+      } @else {
+        <section class="list-intro">
+          <div>
+            <h2>{{ sectionTitle() }}</h2>
+            <p class="muted">{{ sectionDescription() }}</p>
+          </div>
+          <span class="count-pill">{{ sectionCount() }} {{ sectionCount() === 1 ? 'record' : 'records' }}</span>
+        </section>
+
+        <section class="panel table-panel">
+          @if (activeSection() === 'income') {
+            @if (data().incomes.length) {
+              <div class="table-scroll"><table><thead><tr><th>Source</th><th>Date received</th><th>Notes</th><th class="align-right">Amount</th><th></th></tr></thead><tbody>
+                @for (item of data().incomes; track item.id) {
+                  <tr><td><strong>{{ item.source }}</strong></td><td>{{ formatDate(item.dateReceived) }}</td><td class="muted">{{ item.notes || '—' }}</td><td class="align-right amount-positive">{{ money(item.amount) }}</td><td><div class="row-actions"><button class="icon-button" aria-label="Edit income" (click)="editRecord(item)">✎</button><button class="icon-button danger-action" aria-label="Delete income" (click)="deleteRecord(item)">×</button></div></td></tr>
+                }
+              </tbody></table></div>
+            } @else { <div class="empty-state"><span class="empty-icon">↗</span><h3>No income recorded</h3><p>Add an income entry and it will show up here.</p><button class="button button-primary" (click)="openAddForm()">＋ Add income</button></div> }
+          }
+          @if (activeSection() === 'expenses') {
+            @if (data().expenses.length) {
+              <div class="table-scroll"><table><thead><tr><th>Category</th><th>Date</th><th>Notes</th><th class="align-right">Amount</th><th></th></tr></thead><tbody>
+                @for (item of data().expenses; track item.id) {
+                  <tr><td><span class="category-cell"><i class="category-dot" [style.background]="categoryColor(categoryIndex(item.category))"></i><strong>{{ item.category }}</strong></span></td><td>{{ formatDate(item.dateIncurred) }}</td><td class="muted">{{ item.notes || '—' }}</td><td class="align-right">{{ money(item.amount) }}</td><td><div class="row-actions"><button class="icon-button" aria-label="Edit expense" (click)="editRecord(item)">✎</button><button class="icon-button danger-action" aria-label="Delete expense" (click)="deleteRecord(item)">×</button></div></td></tr>
+                }
+              </tbody></table></div>
+            } @else { <div class="empty-state"><span class="empty-icon">↘</span><h3>No expenses recorded</h3><p>Add an expense to start seeing where your money goes.</p><button class="button button-primary" (click)="openAddForm()">＋ Add expense</button></div> }
+          }
+          @if (activeSection() === 'goals') {
+            @if (data().goals.length) {
+              <div class="table-scroll"><table><thead><tr><th>Goal</th><th>Target date</th><th>Progress</th><th class="align-right">Saved / target</th><th></th></tr></thead><tbody>
+                @for (item of data().goals; track item.id) {
+                  <tr><td><strong>{{ item.title }}</strong></td><td>{{ item.targetDate ? formatDate(item.targetDate) : 'No date set' }}</td><td><div class="table-progress"><div class="progress-track"><span class="progress-fill" [style.width.%]="goalProgress(item)"></span></div><small>{{ goalProgress(item) }}%</small></div></td><td class="align-right"><strong>{{ money(item.currentAmount) }}</strong><span class="muted"> / {{ money(item.targetAmount) }}</span></td><td><div class="row-actions"><button class="icon-button" aria-label="Edit goal" (click)="editRecord(item)">✎</button><button class="icon-button danger-action" aria-label="Delete goal" (click)="deleteRecord(item)">×</button></div></td></tr>
+                }
+              </tbody></table></div>
+            } @else { <div class="empty-state"><span class="empty-icon">◎</span><h3>No savings goals yet</h3><p>Set a target and keep track of your progress.</p><button class="button button-primary" (click)="openAddForm()">＋ Add a goal</button></div> }
+          }
+          @if (activeSection() === 'insurance') {
+            @if (data().policies.length) {
+              <div class="table-scroll"><table><thead><tr><th>Provider</th><th>Policy number</th><th>Effective</th><th>Expires</th><th class="align-right">Coverage</th><th></th></tr></thead><tbody>
+                @for (item of data().policies; track item.id) {
+                  <tr><td><strong>{{ item.provider }}</strong></td><td class="muted">{{ maskedPolicy(item.policyNumber) }}</td><td>{{ formatDate(item.effectiveDate) }}</td><td>{{ formatDate(item.expiryDate) }}</td><td class="align-right">{{ money(item.coverageAmount) }}</td><td><div class="row-actions"><button class="icon-button" aria-label="Edit policy" (click)="editRecord(item)">✎</button><button class="icon-button danger-action" aria-label="Delete policy" (click)="deleteRecord(item)">×</button></div></td></tr>
+                }
+              </tbody></table></div>
+            } @else { <div class="empty-state"><span class="empty-icon">◇</span><h3>No policies recorded</h3><p>Add your insurance details to keep your cover in one place.</p><button class="button button-primary" (click)="openAddForm()">＋ Add policy</button></div> }
+          }
+        </section>
+      }
+    </main>
+  </div>
+}
+
+@if (formOpen()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <section class="form-modal" role="dialog" aria-modal="true" [attr.aria-label]="(editingId() === null ? 'Add ' : 'Edit ') + singularLabel()" (click)="$event.stopPropagation()">
+      <div class="modal-heading">
+        <div><p class="eyebrow">{{ editingId() === null ? 'NEW RECORD' : 'UPDATE RECORD' }}</p><h2>{{ editingId() === null ? 'Add ' + singularLabel() : 'Edit ' + singularLabel() }}</h2></div>
+        <button class="icon-button close-button" aria-label="Close form" (click)="closeForm()">×</button>
+      </div>
+      <form (ngSubmit)="saveRecord()" #recordForm="ngForm">
+        @if (activeSection() === 'income' || activeSection() === 'expenses') {
+          <div class="form-grid">
+            @if (activeSection() === 'income') {
+              <label class="field full-field">Source<input name="source" required maxlength="100" [(ngModel)]="form.source" placeholder="e.g. Salary"></label>
+              <label class="field">Amount<input name="amount" type="number" min="0.01" step="0.01" required [(ngModel)]="form.amount" placeholder="0.00"></label>
+              <label class="field">Date received<input name="dateReceived" type="date" required [(ngModel)]="form.dateReceived"></label>
+            } @else {
+              <label class="field full-field">Category<input name="category" required maxlength="100" [(ngModel)]="form.category" placeholder="e.g. Groceries"></label>
+              <label class="field">Amount<input name="amount" type="number" min="0.01" step="0.01" required [(ngModel)]="form.amount" placeholder="0.00"></label>
+              <label class="field">Date incurred<input name="dateIncurred" type="date" required [(ngModel)]="form.dateIncurred"></label>
+            }
+            <label class="field full-field">Notes <span class="optional-label">Optional</span><textarea name="notes" rows="3" maxlength="500" [(ngModel)]="form.notes" placeholder="Add a note"></textarea></label>
+          </div>
+        }
+        @if (activeSection() === 'goals') {
+          <div class="form-grid">
+            <label class="field full-field">Goal name<input name="title" required maxlength="100" [(ngModel)]="form.title" placeholder="e.g. Emergency fund"></label>
+            <label class="field">Target amount<input name="targetAmount" type="number" min="0.01" step="0.01" required [(ngModel)]="form.targetAmount"></label>
+            <label class="field">Already saved<input name="currentAmount" type="number" min="0" step="0.01" required [(ngModel)]="form.currentAmount"></label>
+            <label class="field full-field">Target date <span class="optional-label">Optional</span><input name="targetDate" type="date" [(ngModel)]="form.targetDate"></label>
+          </div>
+        }
+        @if (activeSection() === 'insurance') {
+          <div class="form-grid">
+            <label class="field">Provider<input name="provider" required maxlength="100" [(ngModel)]="form.provider" placeholder="Company name"></label>
+            <label class="field">Policy number<input name="policyNumber" required maxlength="100" [(ngModel)]="form.policyNumber"></label>
+            <label class="field">Effective date<input name="effectiveDate" type="date" required [(ngModel)]="form.effectiveDate"></label>
+            <label class="field">Expiry date<input name="expiryDate" type="date" required [(ngModel)]="form.expiryDate"></label>
+            <label class="field full-field">Coverage amount<input name="coverageAmount" type="number" min="0" step="0.01" required [(ngModel)]="form.coverageAmount"></label>
+            <label class="field full-field">Notes <span class="optional-label">Optional</span><textarea name="notes" rows="3" maxlength="500" [(ngModel)]="form.notes"></textarea></label>
+          </div>
+        }
+        @if (actionError()) { <p class="error-message" role="alert">{{ actionError() }}</p> }
+        <div class="modal-actions"><button class="button button-quiet" type="button" (click)="closeForm()">Cancel</button><button class="button button-primary" type="submit" [disabled]="!recordForm.valid || actionBusy()">{{ actionBusy() ? 'Saving…' : editingId() === null ? 'Save record' : 'Save changes' }}</button></div>
+      </form>
+    </section>
+  </div>
+}
