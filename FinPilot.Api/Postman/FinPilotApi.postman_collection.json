@@ -1,0 +1,229 @@
+{
+  "info": {
+    "name": "FinPilot API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for the FinPilot personal finance API."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7013",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Password123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login"]
+        },
+        "description": "Login and receive a JWT token."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.token) {",
+              "  pm.collectionVariables.set('authToken', json.token);",
+              "  console.log('Token saved to collection variable authToken');",
+              "}",
+              "else {",
+              "  console.log('No token returned');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Incomes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/incomes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incomes"]
+        }
+      }
+    },
+    {
+      "name": "Create Income",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 2500,\n  \"source\": \"Salary\",\n  \"dateReceived\": \"2026-11-15\",\n  \"notes\": \"Monthly pay\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/incomes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incomes"]
+        }
+      }
+    },
+    {
+      "name": "Get Expenses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "expenses"]
+        }
+      }
+    },
+    {
+      "name": "Create Expense",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 650,\n  \"category\": \"Groceries\",\n  \"dateIncurred\": \"2026-11-15\",\n  \"notes\": \"Weekly grocery run\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/expenses",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "expenses"]
+        }
+      }
+    },
+    {
+      "name": "Get Savings Goals",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/savingsGoals",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "savingsGoals"]
+        }
+      }
+    },
+    {
+      "name": "Create Savings Goal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Emergency Fund\",\n  \"targetAmount\": 20000,\n  \"currentAmount\": 5000,\n  \"targetDate\": \"2027-01-31\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/savingsGoals",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "savingsGoals"]
+        }
+      }
+    },
+    {
+      "name": "Get Insurance Policies",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/insurancePolicies",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "insurancePolicies"]
+        }
+      }
+    },
+    {
+      "name": "Create Insurance Policy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"provider\": \"Discovery\",\n  \"policyNumber\": \"POL-1001\",\n  \"effectiveDate\": \"2026-01-01\",\n  \"expiryDate\": \"2027-01-01\",\n  \"coverageAmount\": 250000,\n  \"notes\": \"Life and household cover\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/insurancePolicies",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "insurancePolicies"]
+        }
+      }
+    }
+  ]
+}

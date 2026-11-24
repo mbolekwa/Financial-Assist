@@ -1,29 +1,44 @@
-FinPilot.WebApp — Frontend scaffold (Angular + Tailwind)
+# FinPilot Web App
 
-This folder is a placeholder. Run the included setup-frontend.ps1 script from the repository root to scaffold a full Angular frontend.
+This is the Angular frontend for the FinPilot personal finance API. It is intentionally kept as a separate project under the repository root so the backend and frontend can be developed independently while still using the same source tree.
 
-Steps (on your machine):
+## Tech stack
 
-1) Install Node.js (v24+ recommended): https://nodejs.org/
-2) Open PowerShell in the repo root:
-   cd "C:\Users\Aseza Mbolekwa\sources\repos\Financial-Assist"
-3) Run the setup script:
-   .\setup-frontend.ps1
+- Angular 18
+- Tailwind CSS
+- JWT-based authentication against the .NET API
+- Neutral, low-contrast styling for a calm dashboard look
 
-What the script does:
-- Uses npx @angular/cli@latest to create FinPilot.WebApp with routing and strict TypeScript
-- Installs dependencies (npm install)
-- Installs Tailwind (tailwindcss, postcss, autoprefixer) and runs tailwind init
-- Adds Tailwind directives to src/styles.css and copies proxy.conf.json into the app
-- Modifies package.json start script to run ng serve with the proxy
+## Run locally
 
-After the script finishes:
-- cd FinPilot.WebApp
-- npm start
-- The app will run at the URL shown in the console (e.g., http://localhost:4200) and the proxy will forward /api calls to the backend.
+1. Start the backend API from the `FinPilot.Api` project.
+2. In this folder, install dependencies if needed:
 
-Notes:
-- If your machine previously had Node v20 and Angular CLI required a newer version, upgrade Node or use nvm for Windows.
-- If you want the frontend files committed to this repo, run the script then git add/commit the created files locally. The script uses --skip-git when creating the Angular app to avoid creating a nested git repo.
+   ```bash
+   npm install
+   ```
 
-If you want, I can then add a basic Angular service that calls the API endpoints and simple components for dashboard, incomes, expenses, savings, and insurance. Tell me when the scaffold is created and tested and I'll add the Angular code files.
+3. Run the Angular app:
+
+   ```bash
+   npm start
+   ```
+
+4. Open the app in the browser at `http://localhost:4200` and the Angular dev server will proxy API calls to the backend.
+
+## Backend integration
+
+The app expects the API to be available on `https://localhost:7013` during local development. The proxy configuration is defined in the repo-level `proxy.conf.json` and used by the app startup script.
+
+## Notes
+
+- Authentication is handled with JWT tokens stored in local storage.
+- Styling uses a restrained palette of whites, stone, and neutral tones to keep the interface subtle and professional.
+- The dashboard reads from these protected API endpoints:
+  - `/api/auth/login`
+  - `/api/auth/register`
+  - `/api/incomes`
+  - `/api/expenses`
+  - `/api/savingsGoals`
+  - `/api/insurancePolicies`
+

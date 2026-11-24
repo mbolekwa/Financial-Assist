@@ -1,94 +1,51 @@
-FinPilot — Repository Overview
+# FinPilot
 
-This README explains what each folder and important file in the repository is for, and provides next steps to run the backend and scaffold the frontend.
+FinPilot is a personal finance management application with a .NET backend and a separate Angular frontend. The backend handles authentication and data persistence for income, expenses, savings goals, and insurance policies. The frontend is developed independently in the `FinPilot.WebApp` project and styled with Tailwind CSS using a muted, low-contrast palette.
 
-Repository root
+## Repository structure
 
-- [FinPilot.sln](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.sln>)
-  - The Visual Studio solution file. Open this in Visual Studio to load the API project.
+- `FinPilot.Api/` ? ASP.NET Core Web API project
+- `FinPilot.WebApp/` ? Angular frontend project
+- `proxy.conf.json` ? local development proxy for API requests
+- `FinPilot.sln` ? .NET solution file
 
-- [FinPilot.Api/](<C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/>)
-  - The .NET Web API project (C#) that implements the backend.
+## Backend summary
 
-- [FinPilot.WebApp/] (Not present yet)
-  - Intended Angular frontend project folder. The frontend scaffold did not complete because Node.js on the machine needs upgrading. After upgrading Node, the Angular app will be created here.
+The backend uses ASP.NET Core Identity with JWT authentication. It exposes endpoints for registering and signing in users, and it stores each user?s financial records separately using a `UserId` field on every record. The main domains are:
 
-- proxy.conf.json (root)
-  - Proxy configuration used by the frontend dev server to forward /api calls to the backend during development.
+- Income
+- Expenses
+- Savings goals
+- Insurance policies
 
-- tailwind.config.cjs (root)
-  - Tailwind CSS configuration (created as part of the frontend scaffold attempt). It will be used by the Angular app once created.
+The API is configured in `FinPilot.Api/Program.cs` and the database context is in `FinPilot.Api/Data/FinPilotDbContext.cs`.
 
-- package.json / package-lock.json (root)
-  - These files exist because an npm command ran in the repo root during the failed frontend scaffold. Once the frontend is recreated inside FinPilot.WebApp, you will typically have package.json inside that folder instead.
+## Frontend summary
 
-- .git/ .vs/ node_modules/
-  - Standard folders for git, Visual Studio workspace state, and installed node packages. node_modules at repo root is from the earlier attempt and can be removed once frontend is recreated correctly.
+The frontend project lives in `FinPilot.WebApp/` as a separate Angular app. It is configured to talk to the backend using a proxy during local development. Styling uses Tailwind with neutral colors so the app stays understated and easy to read.
 
-FinPilot.Api (backend) — folder breakdown
+## Local setup
 
-Open the folder: [FinPilot.Api/](<C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/>)
+### Backend
 
-- Controllers/
-  - API controllers expose endpoints. Example: [AuthController.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Controllers/AuthController.cs>) handles register/login.
+1. Open the solution in Visual Studio or run the API from the command line.
+2. Ensure the .NET API is running on `https://localhost:7013` in Development mode.
+3. If you need to create or update the database, use EF Core migrations.
 
-- Data/
-  - [FinPilotDbContext.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Data/FinPilotDbContext.cs>) — EF Core DbContext that contains DbSet properties for Incomes, Expenses, SavingsGoals, InsurancePolicies and wires Identity tables.
+### Frontend
 
-- Dtos/
-  - Simple request/response DTO classes used by controllers (e.g., LoginDto, RegisterDto).
+1. Go to `FinPilot.WebApp/`
+2. Run `npm install`
+3. Run `npm start`
+4. Open `http://localhost:4200`
 
-- Models/
-  - Domain and identity models: [ApplicationUser.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/ApplicationUser.cs>), [Income.cs](</C:/C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/Income.cs>), [Expense.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/Expense.cs>), [SavingsGoal.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/SavingsGoal.cs>), [InsurancePolicy.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/InsurancePolicy.cs>)
+## Design notes
 
-- Services/
-  - Application services (e.g., [JwtService.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Services/JwtService.cs>) which generates JWT tokens).
+- The app uses a soft neutral palette instead of bright accent colors.
+- The frontend is intentionally separate from the backend project to keep responsibilities clean.
+- The backend is the source of truth for the data model, while the Angular app focuses on presentation and user interaction.
 
-- Program.cs
-  - App startup and DI configuration. Configures EF Core, Identity, JWT authentication, CORS, Swagger and registers services.
+## Important notes
 
-- appsettings.json
-  - Contains connection string (DefaultConnection) and JwtSettings (secret, issuer, audience, expiry). Update the Secret before production.
+This project is currently wired for local development, not production. The JWT secret and database connection string in the backend are intended to be replaced or secured before deployment.
 
-How to open and run the backend in Visual Studio
-
-1. Open Visual Studio (2022 or newer recommended).
-2. File → Open → Project/Solution → open [FinPilot.sln](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.sln>). The FinPilot.Api project will appear in Solution Explorer.
-3. Restore NuGet packages: Build → Restore NuGet Packages.
-4. Optionally install the EF tools if you need migrations locally:
-   - dotnet tool install --global dotnet-ef
-5. Create and apply migrations (from repo root):
-   - dotnet ef migrations add Initial -p FinPilot.Api -s FinPilot.Api
-   - dotnet ef database update -p FinPilot.Api -s FinPilot.Api
-6. Run: Set FinPilot.Api as the Startup Project and press F5. The API will run with Swagger enabled in Development.
-
-Notes about the frontend (FinPilot.WebApp)
-
-- The Angular frontend scaffold did not finish earlier because the machine had Node.js v20 while the Angular CLI used required Node v22+. To create the frontend, upgrade Node (v24 recommended) or use nvm for Windows.
-
-- Recommended steps to create the frontend after upgrading Node:
-  - From repo root:
-    - npx @angular/cli@latest new FinPilot.WebApp --routing --style css --strict --skip-git
-    - cd FinPilot.WebApp
-    - npm install
-    - npm install -D tailwindcss postcss autoprefixer
-    - npx tailwindcss init -p
-    - Update tailwind.config.cjs content to scan ./src/**/*.{html,ts}
-    - Add Tailwind directives to src/styles.css: @tailwind base; @tailwind components; @tailwind utilities;
-  - Use proxy.conf.json (already present at repo root) or create a proxy inside FinPilot.WebApp to forward /api calls to the backend during dev.
-
-- Once created, you can keep the frontend as a separate project (open it in VS Code or WebStorm) or add it to the solution as a Solution Folder (Visual Studio does not load Angular projects as C# projects). I recommend keeping the frontend development in VS Code and backend in Visual Studio.
-
-Docker and Running Together
-
-- If you want Docker support, the next step is to add:
-  - A Dockerfile for FinPilot.Api
-  - A Dockerfile for FinPilot.WebApp
-  - docker-compose.yml to run API, WebApp (optional), and a SQL Server container
-
-Next actions / recommendations
-
-- Upgrade Node.js to v24+ and tell me when done so I can create the Angular frontend inside FinPilot.WebApp and move the existing tailwind and proxy files into it.
-- If you want, add Dockerfiles now so you can run everything with docker-compose.
-
-If you prefer, I can also create this README as a markdown file in the repo root (so it appears in the repository). Would you like me to save this README file into the repository now?"}]}]
