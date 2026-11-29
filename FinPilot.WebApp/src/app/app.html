@@ -181,6 +181,22 @@
               <div class="empty-inline"><span>No savings goals yet.</span><button class="text-button" (click)="setSection('goals')">Create your first goal →</button></div>
             }
           </article>
+          <article class="panel budgets-panel">
+            <div class="panel-heading"><div><h2>Monthly budgets</h2><p class="muted">Spending against your category limits</p></div><button class="text-button" (click)="setSection('budgets')">All budgets →</button></div>
+            @if (data().budgets.length) {
+              <div class="goal-list">
+                @for (budget of data().budgets.slice(0, 3); track budget.id) {
+                  <div class="goal-row">
+                    <div class="goal-title-row"><strong>{{ budget.category }}</strong><span [class.over-budget-text]="budgetSpent(budget) > budget.monthlyLimit">{{ budgetProgress(budget) }}%</span></div>
+                    <div class="progress-track"><span class="progress-fill" [class.over-budget-fill]="budgetSpent(budget) > budget.monthlyLimit" [style.width.%]="budgetProgress(budget)"></span></div>
+                    <p class="goal-meta">{{ money(budgetSpent(budget)) }} of {{ money(budget.monthlyLimit) }} · {{ budgetSpent(budget) > budget.monthlyLimit ? money(budgetSpent(budget) - budget.monthlyLimit) + ' over limit' : money(budgetRemaining(budget)) + ' remaining' }}</p>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-inline"><span>No monthly budgets set.</span><button class="text-button" (click)="setSection('budgets'); openAddForm()">Set your first budget →</button></div>
+            }
+          </article>
           <article class="panel activity-panel">
             <div class="panel-heading"><div><h2>Recent activity</h2><p class="muted">Your latest income and expenses</p></div></div>
             @if (recentActivity().length) {
@@ -225,6 +241,15 @@
                 }
               </tbody></table></div>
             } @else { <div class="empty-state"><span class="empty-icon">↘</span><h3>No expenses recorded</h3><p>Add an expense to start seeing where your money goes.</p><button class="button button-primary" (click)="openAddForm()">＋ Add expense</button></div> }
+          }
+          @if (activeSection() === 'budgets') {
+            @if (data().budgets.length) {
+              <div class="table-scroll"><table><thead><tr><th>Category</th><th>This month</th><th>Monthly limit</th><th>Remaining</th><th>Progress</th><th></th></tr></thead><tbody>
+                @for (item of data().budgets; track item.id) {
+                  <tr><td><strong>{{ item.category }}</strong></td><td [class.over-budget-text]="budgetSpent(item) > item.monthlyLimit">{{ money(budgetSpent(item)) }}</td><td>{{ money(item.monthlyLimit) }}</td><td>{{ budgetSpent(item) > item.monthlyLimit ? money(budgetSpent(item) - item.monthlyLimit) + ' over' : money(budgetRemaining(item)) }}</td><td><div class="table-progress"><div class="progress-track"><span class="progress-fill" [class.over-budget-fill]="budgetSpent(item) > item.monthlyLimit" [style.width.%]="budgetProgress(item)"></span></div><small>{{ budgetProgress(item) }}%</small></div></td><td><div class="row-actions"><button class="icon-button" aria-label="Edit budget" (click)="editRecord(item)">✎</button><button class="icon-button danger-action" aria-label="Delete budget" (click)="deleteRecord(item)">×</button></div></td></tr>
+                }
+              </tbody></table></div>
+            } @else { <div class="empty-state"><span class="empty-icon">◷</span><h3>No monthly budgets yet</h3><p>Set a spending limit for a category to keep an eye on it through the month.</p><button class="button button-primary" (click)="openAddForm()">＋ Add a budget</button></div> }
           }
           @if (activeSection() === 'goals') {
             @if (data().goals.length) {
@@ -280,6 +305,22 @@
             <label class="field full-field">Target date <span class="optional-label">Optional</span><input name="targetDate" type="date" [(ngModel)]="form.targetDate"></label>
           </div>
         }
+        @if (activeSection() === 'budgets') {
+          <div class="form-grid">
+            <label class="field full-field">Expense category<input name="category" required maxlength="100" [(ngModel)]="form.category" #budgetCategory="ngModel" placeholder="e.g. Groceries" aria-describedby="budget-category-hint">
+              <small id="budget-category-hint" class="field-hint">Use the same category name as your expense entries.</small>
+              @if (budgetCategory.invalid && (budgetCategory.dirty || budgetCategory.touched)) {
+                <span class="field-error">Enter a category name (up to 100 characters).</span>
+              }
+            </label>
+            <label class="field full-field">Monthly limit<input name="monthlyLimit" type="number" min="0.01" step="0.01" required [(ngModel)]="form.monthlyLimit" #budgetLimit="ngModel" placeholder="0.00" aria-describedby="budget-limit-hint">
+              <small id="budget-limit-hint" class="field-hint">Enter a positive amount using a decimal point and up to 2 decimal places, e.g. 2500.00.</small>
+              @if ((budgetLimit.dirty || budgetLimit.touched) && !budgetAmountValid()) {
+                <span class="field-error">Enter an amount of at least 0.01 with no more than 2 decimal places.</span>
+              }
+            </label>
+          </div>
+        }
         @if (activeSection() === 'insurance') {
           <div class="form-grid">
             <label class="field">Provider<input name="provider" required maxlength="100" [(ngModel)]="form.provider" placeholder="Company name"></label>
@@ -291,7 +332,7 @@
           </div>
         }
         @if (actionError()) { <p class="error-message" role="alert">{{ actionError() }}</p> }
-        <div class="modal-actions"><button class="button button-quiet" type="button" (click)="closeForm()">Cancel</button><button class="button button-primary" type="submit" [disabled]="!recordForm.valid || actionBusy()">{{ actionBusy() ? 'Saving…' : editingId() === null ? 'Save record' : 'Save changes' }}</button></div>
+        <div class="modal-actions"><button class="button button-quiet" type="button" (click)="closeForm()">Cancel</button><button class="button button-primary" type="submit" [disabled]="!recordForm.valid || (activeSection() === 'budgets' && !budgetAmountValid()) || actionBusy()">{{ actionBusy() ? 'Saving…' : editingId() === null ? 'Save record' : 'Save changes' }}</button></div>
       </form>
     </section>
   </div>

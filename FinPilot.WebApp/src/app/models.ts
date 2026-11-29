@@ -32,11 +32,18 @@ export interface InsurancePolicy {
   notes: string | null;
 }
 
+export interface CategoryBudget {
+  id: number;
+  category: string;
+  monthlyLimit: number;
+}
+
 export interface FinancialData {
   incomes: Income[];
   expenses: Expense[];
   goals: SavingsGoal[];
   policies: InsurancePolicy[];
+  budgets: CategoryBudget[];
 }
 
-export type FinancialRecord = Income | Expense | SavingsGoal | InsurancePolicy;
+export type FinancialRecord = Income | Expense | SavingsGoal | InsurancePolicy | CategoryBudget;

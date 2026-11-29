@@ -11,7 +11,7 @@ Repository root
   - The .NET Web API project (C#) that implements the backend.
 
 - [FinPilot.WebApp/](<C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.WebApp/>)
-  - Angular frontend with Tailwind CSS, authenticated financial dashboard, and CRUD screens for the API resources.
+  - Angular frontend with Tailwind CSS, authenticated financial dashboard, and CRUD screens for incomes, expenses, savings goals, insurance policies, and category budgets.
 
 - proxy.conf.json (root)
   - Proxy configuration used by the frontend dev server to forward /api calls to the backend during development.
@@ -33,13 +33,13 @@ Open the folder: [FinPilot.Api/](<C:/Users/Aseza Mbolekwa/sources/repos/Financia
   - API controllers expose endpoints. Example: [AuthController.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Controllers/AuthController.cs>) handles register/login.
 
 - Data/
-  - [FinPilotDbContext.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Data/FinPilotDbContext.cs>) — EF Core DbContext that contains DbSet properties for Incomes, Expenses, SavingsGoals, InsurancePolicies and wires Identity tables.
+  - [FinPilotDbContext.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Data/FinPilotDbContext.cs>) — EF Core DbContext that contains DbSet properties for Incomes, Expenses, SavingsGoals, InsurancePolicies, CategoryBudgets and wires Identity tables.
 
 - Dtos/
   - Simple request/response DTO classes used by controllers (e.g., LoginDto, RegisterDto).
 
 - Models/
-  - Domain and identity models: [ApplicationUser.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/ApplicationUser.cs>), [Income.cs](</C:/C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/Income.cs>), [Expense.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/Expense.cs>), [SavingsGoal.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/SavingsGoal.cs>), [InsurancePolicy.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Models/InsurancePolicy.cs>)
+  - Domain and identity models include per-user incomes, expenses, savings goals, insurance policies, and monthly category budgets.
 
 - Services/
   - Application services (e.g., [JwtService.cs](</C:/Users/Aseza Mbolekwa/sources/repos/Financial Assist/FinPilot.Api/Services/JwtService.cs>) which generates JWT tokens).

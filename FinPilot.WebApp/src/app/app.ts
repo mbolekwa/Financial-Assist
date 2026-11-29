@@ -5,15 +5,15 @@ import { FormsModule } from '@angular/forms';
 import { finalize, Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
-import { Expense, FinancialData, FinancialRecord, Income, InsurancePolicy, SavingsGoal } from './models';
+import { CategoryBudget, Expense, FinancialData, FinancialRecord, Income, InsurancePolicy, SavingsGoal } from './models';
 
-type Section = 'overview' | 'income' | 'expenses' | 'goals' | 'insurance';
+type Section = 'overview' | 'income' | 'expenses' | 'budgets' | 'goals' | 'insurance';
 type AuthMode = 'login' | 'register';
 type Activity = { id: string; kind: 'income' | 'expense'; label: string; amount: number; date: string };
 type CategoryTotal = { name: string; amount: number };
 type MonthSummary = { label: string; income: number; expenses: number };
 
-const EMPTY_DATA: FinancialData = { incomes: [], expenses: [], goals: [], policies: [] };
+const EMPTY_DATA: FinancialData = { incomes: [], expenses: [], goals: [], policies: [], budgets: [] };
 const CATEGORY_COLORS = ['#1e8c72', '#8196ed', '#ef9b6c', '#d2a64e', '#8e79cb'];
 
 @Component({
@@ -28,6 +28,7 @@ export class App {
     { id: 'overview', label: 'Overview', icon: '⌂' },
     { id: 'income', label: 'Income', icon: '↗' },
     { id: 'expenses', label: 'Expenses', icon: '↘' },
+    { id: 'budgets', label: 'Budgets', icon: '◷' },
     { id: 'goals', label: 'Savings goals', icon: '◎' },
     { id: 'insurance', label: 'Insurance', icon: '◇' }
   ];
@@ -78,6 +79,7 @@ export class App {
     switch (this.activeSection()) {
       case 'income': return 'Track the money coming into your account.';
       case 'expenses': return 'Review your spending and organize it by category.';
+      case 'budgets': return 'Set monthly limits and see how your spending compares.';
       case 'goals': return 'Set targets and follow your savings progress.';
       case 'insurance': return 'Keep your coverage and policy dates together.';
       default: return 'Your financial overview.';
@@ -88,6 +90,7 @@ export class App {
     switch (this.activeSection()) {
       case 'income': return this.data().incomes.length;
       case 'expenses': return this.data().expenses.length;
+      case 'budgets': return this.data().budgets.length;
       case 'goals': return this.data().goals.length;
       case 'insurance': return this.data().policies.length;
       default: return 0;
@@ -98,6 +101,7 @@ export class App {
     switch (this.activeSection()) {
       case 'income': return 'income';
       case 'expenses': return 'expense';
+      case 'budgets': return 'budget';
       case 'goals': return 'goal';
       case 'insurance': return 'policy';
       default: return 'record';
@@ -213,12 +217,14 @@ export class App {
     this.form = this.emptyForm();
     if (this.activeSection() === 'income' && 'source' in record) {
       this.form = { ...this.form, amount: record.amount, source: record.source, dateReceived: this.dateValue(record.dateReceived), notes: record.notes ?? '' };
-    } else if (this.activeSection() === 'expenses' && 'category' in record) {
+    } else if (this.activeSection() === 'expenses' && 'dateIncurred' in record) {
       this.form = { ...this.form, amount: record.amount, category: record.category, dateIncurred: this.dateValue(record.dateIncurred), notes: record.notes ?? '' };
     } else if (this.activeSection() === 'goals' && 'targetAmount' in record) {
       this.form = { ...this.form, title: record.title, targetAmount: record.targetAmount, currentAmount: record.currentAmount, targetDate: record.targetDate ? this.dateValue(record.targetDate) : '' };
     } else if (this.activeSection() === 'insurance' && 'policyNumber' in record) {
       this.form = { ...this.form, provider: record.provider, policyNumber: record.policyNumber, effectiveDate: this.dateValue(record.effectiveDate), expiryDate: this.dateValue(record.expiryDate), coverageAmount: record.coverageAmount, notes: record.notes ?? '' };
+    } else if (this.activeSection() === 'budgets' && 'monthlyLimit' in record) {
+      this.form = { ...this.form, category: record.category, monthlyLimit: record.monthlyLimit };
     }
     this.actionError.set(null);
     this.formOpen.set(true);
@@ -234,6 +240,11 @@ export class App {
     const id = this.editingId();
     const form = this.form;
     let request: Observable<unknown>;
+
+    if (this.activeSection() === 'budgets' && !this.budgetAmountValid()) {
+      this.actionError.set('Enter a positive monthly limit with no more than 2 decimal places.');
+      return;
+    }
 
     switch (this.activeSection()) {
       case 'income': {
@@ -254,6 +265,11 @@ export class App {
       case 'insurance': {
         const payload = { provider: form.provider.trim(), policyNumber: form.policyNumber.trim(), effectiveDate: form.effectiveDate, expiryDate: form.expiryDate, coverageAmount: form.coverageAmount, notes: form.notes.trim() || null };
         request = id === null ? this.api.createPolicy(payload) : this.api.updatePolicy(id, payload);
+        break;
+      }
+      case 'budgets': {
+        const payload = { category: form.category.trim(), monthlyLimit: form.monthlyLimit };
+        request = id === null ? this.api.createBudget(payload) : this.api.updateBudget(id, payload);
         break;
       }
       default:
@@ -279,6 +295,7 @@ export class App {
       case 'expenses': request = this.api.deleteExpense(record.id); break;
       case 'goals': request = this.api.deleteGoal(record.id); break;
       case 'insurance': request = this.api.deletePolicy(record.id); break;
+      case 'budgets': request = this.api.deleteBudget(record.id); break;
       default: return;
     }
 
@@ -305,8 +322,37 @@ export class App {
       policyNumber: '',
       effectiveDate: today,
       expiryDate: today,
-      coverageAmount: 0
+      coverageAmount: 0,
+      monthlyLimit: 0
     };
+  }
+
+  budgetSpent(budget: CategoryBudget): number {
+    const now = new Date();
+    const category = budget.category.trim().toLowerCase();
+    return this.data().expenses.reduce((total, expense) => {
+      const date = this.parseDate(expense.dateIncurred);
+      return expense.category.trim().toLowerCase() === category &&
+        date.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth()
+        ? total + expense.amount
+        : total;
+    }, 0);
+  }
+
+  budgetProgress(budget: CategoryBudget): number {
+    return Math.min(100, Math.round(this.budgetSpent(budget) / budget.monthlyLimit * 100));
+  }
+
+  budgetAmountValid(): boolean {
+    const amount = this.form.monthlyLimit;
+    if (!Number.isFinite(amount) || amount < 0.01 || amount >= 1e16) return false;
+    const decimalPlaces = amount.toString().split('.')[1]?.length ?? 0;
+    return decimalPlaces <= 2;
+  }
+
+  budgetRemaining(budget: CategoryBudget): number {
+    return Math.max(0, budget.monthlyLimit - this.budgetSpent(budget));
   }
 
   private dateValue(value: string): string {

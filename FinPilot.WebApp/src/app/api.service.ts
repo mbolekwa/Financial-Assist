@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { forkJoin, Observable } from 'rxjs';
-import { Expense, FinancialData, Income, InsurancePolicy, SavingsGoal } from './models';
+import { CategoryBudget, Expense, FinancialData, Income, InsurancePolicy, SavingsGoal } from './models';
 
 export type IncomePayload = Omit<Income, 'id'>;
 export type ExpensePayload = Omit<Expense, 'id'>;
 export type GoalPayload = Omit<SavingsGoal, 'id'>;
 export type PolicyPayload = Omit<InsurancePolicy, 'id'>;
+export type BudgetPayload = Omit<CategoryBudget, 'id'>;
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -17,7 +18,8 @@ export class ApiService {
       incomes: this.http.get<Income[]>('/api/Incomes'),
       expenses: this.http.get<Expense[]>('/api/Expenses'),
       goals: this.http.get<SavingsGoal[]>('/api/SavingsGoals'),
-      policies: this.http.get<InsurancePolicy[]>('/api/InsurancePolicies')
+      policies: this.http.get<InsurancePolicy[]>('/api/InsurancePolicies'),
+      budgets: this.http.get<CategoryBudget[]>('/api/CategoryBudgets')
     });
   }
 
@@ -67,5 +69,17 @@ export class ApiService {
 
   deletePolicy(id: number): Observable<void> {
     return this.http.delete<void>(`/api/InsurancePolicies/${id}`);
+  }
+
+  createBudget(payload: BudgetPayload): Observable<CategoryBudget> {
+    return this.http.post<CategoryBudget>('/api/CategoryBudgets', payload);
+  }
+
+  updateBudget(id: number, payload: BudgetPayload): Observable<void> {
+    return this.http.put<void>(`/api/CategoryBudgets/${id}`, payload);
+  }
+
+  deleteBudget(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/CategoryBudgets/${id}`);
   }
 }
