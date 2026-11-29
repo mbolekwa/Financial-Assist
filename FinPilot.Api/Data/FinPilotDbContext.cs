@@ -12,6 +12,7 @@ namespace FinPilot.Api.Data
         public DbSet<Expense> Expenses { get; set; } = null!;
         public DbSet<SavingsGoal> SavingsGoals { get; set; } = null!;
         public DbSet<InsurancePolicy> InsurancePolicies { get; set; } = null!;
+        public DbSet<CategoryBudget> CategoryBudgets { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
